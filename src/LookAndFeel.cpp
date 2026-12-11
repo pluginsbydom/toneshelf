@@ -123,8 +123,6 @@ juce::Label* ToneShelfLookAndFeel::createSliderTextBox (juce::Slider& slider)
     label->setJustificationType (juce::Justification::centred);
     label->setBorderSize ({});
     label->setMinimumHorizontalScale (0.8f);
-    label->setColour (juce::Label::outlineColourId, juce::Colours::transparentBlack);
-    label->setColour (juce::Label::backgroundColourId, juce::Colours::transparentBlack);
     return label;
 }
 

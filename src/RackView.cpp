@@ -52,7 +52,10 @@ KnobView::KnobView (juce::RangedAudioParameter& parameter, const juce::String& n
 {
     styleName (label, name, ink);
     slider.setTitle (title);
+    // Set here and not only in the look and feel: the slider makes its text box before it has a parent to take
+    // the look and feel from.
     slider.setColour (juce::Slider::textBoxTextColourId, ink);
+    slider.setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
     slider.setColour (juce::Slider::rotarySliderOutlineColourId, ink.withAlpha (0.65f));
     slider.setColour (juce::Slider::rotarySliderFillColourId, body);
     slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 74, 16);
