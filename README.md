@@ -2,6 +2,12 @@
 
 ToneShelf is a guitar amp and effects rack for Windows, as a VST3 plugin and a standalone app. Pick effects from the list on the left and they stack up in the rack from top to bottom, which is the order the sound goes through them. Move, switch off, or remove any of them, and save the rack as a preset.
 
+## Install
+
+Download **[ToneShelf-Setup.exe](https://github.com/pluginsbydom/toneshelf/releases/latest/download/ToneShelf-Setup.exe)**, run it, then rescan plugins in your DAW. It needs 64-bit Windows 10 or 11. The installer is not code-signed, so Windows may warn about an unknown publisher.
+
+The installer puts `ToneShelf.vst3` in `C:\Program Files\Common Files\VST3` and the standalone app in `C:\Program Files\Plugins by Dom\ToneShelf`. Uninstall it from Windows settings like any app. Your saved presets stay. Older versions and SHA256 checksums are on the [Releases](https://github.com/pluginsbydom/toneshelf/releases) page.
+
 ## Effects
 
 | Family | Effects |
@@ -38,6 +44,24 @@ Needs Windows 10 or 11, Visual Studio 2022 with **Desktop development with C++**
 
 The VST3 and the standalone app are in `build-ninja/ToneShelf_artefacts/Release`.
 
+## Build the installer
+
+Needs [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`):
+
+```powershell
+./scripts/build-installer.ps1
+```
+
+The result is `installer/build/out/ToneShelf-Setup.exe`. Add `-TestRoot C:\some\folder` for a copy that installs into that folder without admin rights.
+
+## Release a version
+
+Every push is built and tested, but nothing is released until someone starts it:
+
+1. Raise the version in `CMakeLists.txt` and push it to `master`.
+2. Run the **Release** workflow from the Actions tab, or `gh workflow run release.yml`. It builds the installer into a draft release.
+3. Try the installer, then publish the draft.
+
 ## Tests
 
 ```powershell
@@ -48,4 +72,4 @@ The tests play generated guitar notes through the plugin. They check that every 
 
 ## License
 
-ToneShelf builds with JUCE under the AGPLv3, so the built plugin and app are under the AGPLv3. The Barlow Semi Condensed font is under the [SIL Open Font License](assets/fonts/OFL.txt). VST is a registered trademark of Steinberg Media Technologies GmbH.
+ToneShelf's source code is under the [MIT license](LICENSE). It builds with JUCE under the AGPLv3, so the built plugin, app and installer are distributed under the [AGPLv3](installer/AGPL-3.0.txt). If you want to ship a closed-source build, you need your own [JUCE license](https://juce.com/get-juce/). The Barlow Semi Condensed font is under the [SIL Open Font License](assets/fonts/OFL.txt). VST is a registered trademark of Steinberg Media Technologies GmbH.

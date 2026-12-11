@@ -1,0 +1,28 @@
+ToneShelf by Plugins by Dom
+===========================
+
+ToneShelf is free. Its own source code is under the MIT license.
+
+The plugin and app in this installer are built with JUCE, used under the GNU
+Affero General Public License version 3 (AGPLv3). As built programs, they are
+therefore distributed under the AGPLv3. The complete source, including the
+build scripts, is at:
+
+    https://github.com/pluginsbydom/toneshelf
+
+JUCE 9.0.2 source: https://github.com/juce-framework/JUCE/tree/9.0.2
+
+The Barlow Semi Condensed font is under the SIL Open Font License.
+
+Every license text is installed in the "licenses" folder.
+
+What gets installed
+-------------------
+- ToneShelf.vst3 in C:\Program Files\Common Files\VST3, where FL Studio and
+  other hosts look for VST3 plugins.
+- The standalone app in C:\Program Files\Plugins by Dom\ToneShelf, with a
+  Start menu shortcut.
+
+Presets you save stay in %APPDATA%\ToneShelf\Presets when you uninstall.
+
+VST is a registered trademark of Steinberg Media Technologies GmbH.
