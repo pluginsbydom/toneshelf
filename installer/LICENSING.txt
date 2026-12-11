@@ -18,11 +18,18 @@ Every license text is installed in the "licenses" folder.
 
 What gets installed
 -------------------
+On Windows:
 - ToneShelf.vst3 in C:\Program Files\Common Files\VST3, where FL Studio and
   other hosts look for VST3 plugins.
 - The standalone app in C:\Program Files\Plugins by Dom\ToneShelf, with a
   Start menu shortcut.
 
-Presets you save stay in %APPDATA%\ToneShelf\Presets when you uninstall.
+On macOS:
+- ToneShelf.vst3 in /Library/Audio/Plug-Ins/VST3.
+- ToneShelf.app in /Applications.
+- These license texts in /Library/Application Support/Plugins by Dom/ToneShelf.
+
+Presets you save stay when you uninstall. They are in %APPDATA%\ToneShelf\Presets
+on Windows, and in ~/Library/Application Support/ToneShelf/Presets on macOS.
 
 VST is a registered trademark of Steinberg Media Technologies GmbH.

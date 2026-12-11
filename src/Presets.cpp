@@ -82,8 +82,12 @@ std::unique_ptr<juce::XmlElement> Preset::read() const
 
 juce::File folder()
 {
-    return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
-        .getChildFile ("ToneShelf").getChildFile ("Presets");
+    // On a Mac this is ~/Library, where an app's own files go in Application Support.
+    auto data = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
+   #if JUCE_MAC
+    data = data.getChildFile ("Application Support");
+   #endif
+    return data.getChildFile ("ToneShelf").getChildFile ("Presets");
 }
 
 std::vector<Preset> saved()

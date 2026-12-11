@@ -46,8 +46,38 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  build-macos:
+    if: github.ref == 'refs/heads/master'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, test, and make the installer
+        run: ./scripts/build-installer.sh
+      - name: Install it and try the result
+        run: |
+          sudo installer -pkg installer/build/out/ToneShelf-macOS.pkg -target /
+          for bundle in /Applications/ToneShelf.app /Library/Audio/Plug-Ins/VST3/ToneShelf.vst3; do
+            codesign --verify --deep --strict "$bundle"
+          done
+          archs=$(lipo -archs /Library/Audio/Plug-Ins/VST3/ToneShelf.vst3/Contents/MacOS/ToneShelf)
+          [[ $archs == *arm64* && $archs == *x86_64* ]] || { echo "Not universal: $archs"; exit 1; }
+          ls "/Library/Application Support/Plugins by Dom/ToneShelf/licenses/JUCE/LICENSE.md"
+          curl -fsSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
+          unzip -q pluginval.zip
+          pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate-in-process --skip-gui-tests \
+            --output-dir pluginval-log /Library/Audio/Plug-Ins/VST3/ToneShelf.vst3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-macos
+          path: installer/build/out/ToneShelf-macOS.pkg
+          if-no-files-found: error
+          retention-days: 7
+
   draft:
-    needs: [build-windows]
+    needs: [build-windows, build-macos]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -55,17 +85,24 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: installer-windows
+          pattern: installer-*
+          merge-multiple: true
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build-windows.outputs.version }}
         run: |
           sha256sum ToneShelf-Setup.exe > ToneShelf-Setup.exe.sha256
+          sha256sum ToneShelf-macOS.pkg > ToneShelf-macOS.pkg.sha256
           cat > notes.md <<NOTES
-          Download **ToneShelf-Setup.exe** below and run it, then rescan plugins in your DAW. It needs 64-bit Windows 10 or 11. Windows may warn about an unknown publisher, because the installer is not code-signed.
+          Download the installer for your computer below and run it, then rescan plugins in your DAW.
 
-          SHA256 of ToneShelf-Setup.exe: \`$(cut -d' ' -f1 ToneShelf-Setup.exe.sha256)\`
+          - **Windows** (64-bit 10 or 11): **ToneShelf-Setup.exe**. Windows may warn about an unknown publisher, because the installer is not code-signed.
+          - **macOS** (11 or newer, Apple Silicon or Intel): **ToneShelf-macOS.pkg**. macOS blocks it at first, because it is not signed with an Apple Developer ID: open it once, then go to System Settings > Privacy & Security and click **Open Anyway**.
+
+          SHA256:
+          - ToneShelf-Setup.exe: \`$(cut -d' ' -f1 ToneShelf-Setup.exe.sha256)\`
+          - ToneShelf-macOS.pkg: \`$(cut -d' ' -f1 ToneShelf-macOS.pkg.sha256)\`
           NOTES
-          gh release create "v$VERSION" ToneShelf-Setup.exe ToneShelf-Setup.exe.sha256 --repo "$GITHUB_REPOSITORY" \
+          gh release create "v$VERSION" ToneShelf-Setup.exe ToneShelf-Setup.exe.sha256 ToneShelf-macOS.pkg ToneShelf-macOS.pkg.sha256 --repo "$GITHUB_REPOSITORY" \
             --draft --target "$GITHUB_SHA" --title "ToneShelf $VERSION" --notes-file notes.md --generate-notes

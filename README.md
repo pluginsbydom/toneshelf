@@ -1,12 +1,15 @@
 # ToneShelf
 
-ToneShelf is a guitar amp and effects rack for Windows, as a VST3 plugin and a standalone app. Pick effects from the list on the left and they stack up in the rack from top to bottom, which is the order the sound goes through them. Move, switch off, or remove any of them, and save the rack as a preset.
+ToneShelf is a guitar amp and effects rack for Windows and macOS, as a VST3 plugin and a standalone app. Pick effects from the list on the left and they stack up in the rack from top to bottom, which is the order the sound goes through them. Move, switch off, or remove any of them, and save the rack as a preset.
 
 ## Install
 
-Download **[ToneShelf-Setup.exe](https://github.com/pluginsbydom/toneshelf/releases/latest/download/ToneShelf-Setup.exe)**, run it, then rescan plugins in your DAW. It needs 64-bit Windows 10 or 11. The installer is not code-signed, so Windows may warn about an unknown publisher.
+Download the installer for your computer, run it, then rescan plugins in your DAW.
 
-The installer puts `ToneShelf.vst3` in `C:\Program Files\Common Files\VST3` and the standalone app in `C:\Program Files\Plugins by Dom\ToneShelf`. Uninstall it from Windows settings like any app. Your saved presets stay. Older versions and SHA256 checksums are on the [Releases](https://github.com/pluginsbydom/toneshelf/releases) page.
+- **[Windows](https://github.com/pluginsbydom/toneshelf/releases/latest/download/ToneShelf-Setup.exe)**: 64-bit Windows 10 or 11. The installer is not code-signed, so Windows may warn about an unknown publisher. It puts `ToneShelf.vst3` in `C:\Program Files\Common Files\VST3` and the standalone app in `C:\Program Files\Plugins by Dom\ToneShelf`. Uninstall it from Windows settings like any app.
+- **[macOS](https://github.com/pluginsbydom/toneshelf/releases/latest/download/ToneShelf-macOS.pkg)**: macOS 11 or newer, on Apple Silicon or Intel. The installer is not signed with an Apple Developer ID, so macOS blocks it at first: open it once, then go to **System Settings > Privacy & Security** and click **Open Anyway**. It puts `ToneShelf.vst3` in `/Library/Audio/Plug-Ins/VST3` and `ToneShelf.app` in `/Applications`.
+
+Your saved presets stay when you uninstall. Older versions and SHA256 checksums are on the [Releases](https://github.com/pluginsbydom/toneshelf/releases) page.
 
 ## Effects
 
@@ -27,7 +30,7 @@ The rack holds up to 12 effects, and the same effect can appear more than once. 
 - Drag an effect by its face, or use its arrows, to move it. The red lamp switches it on and off.
 - Double-click a knob to reset it. Click its value to type one.
 - **Guitar is on** picks the input channel when the guitar is plugged into one input of a stereo track.
-- The preset menu has 10 built-in presets. **Save preset...** writes your own to `%APPDATA%\ToneShelf\Presets`, and they appear in the menu under **Yours**.
+- The preset menu has 10 built-in presets. **Save preset...** writes your own to `%APPDATA%\ToneShelf\Presets` on Windows or `~/Library/Application Support/ToneShelf/Presets` on macOS, and they appear in the menu under **Yours**.
 
 ## Automation
 
@@ -54,13 +57,27 @@ Needs [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftw
 
 The result is `installer/build/out/ToneShelf-Setup.exe`. Add `-TestRoot C:\some\folder` for a copy that installs into that folder without admin rights.
 
+On a Mac, with the Xcode command line tools and `brew install cmake ninja`:
+
+```sh
+./scripts/build.sh            # builds and runs the tests
+./scripts/install-vst3.sh     # copies the VST3 to ~/Library/Audio/Plug-Ins/VST3
+./scripts/build-installer.sh  # makes installer/build/out/ToneShelf-macOS.pkg
+```
+
+To remove what the macOS installer added:
+
+```sh
+sudo rm -rf /Applications/ToneShelf.app /Library/Audio/Plug-Ins/VST3/ToneShelf.vst3 "/Library/Application Support/Plugins by Dom/ToneShelf"
+```
+
 ## Release a version
 
 Every push is built and tested, but nothing is released until someone starts it:
 
 1. Raise the version in `CMakeLists.txt` and push it to `master`.
-2. Run the **Release** workflow from the Actions tab, or `gh workflow run release.yml`. It builds the installer into a draft release.
-3. Try the installer, then publish the draft.
+2. Run the **Release** workflow from the Actions tab, or `gh workflow run release.yml`. It builds both installers into a draft release.
+3. Try the installers, then publish the draft.
 
 ## Tests
 

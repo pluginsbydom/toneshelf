@@ -2,6 +2,7 @@
 
 #include "../src/PluginProcessor.h"
 
+#include <complex>
 #include <iostream>
 
 using namespace toneshelf;
