@@ -19,8 +19,8 @@ Every license text is installed in the "licenses" folder.
 What gets installed
 -------------------
 On Windows:
-- ToneShelf.vst3 in C:\Program Files\Common Files\VST3, where FL Studio and
-  other hosts look for VST3 plugins.
+- ToneShelf.vst3 in C:\Program Files\Common Files\VST3, where DAWs look
+  for VST3 plugins.
 - The standalone app in C:\Program Files\Plugins by Dom\ToneShelf, with a
   Start menu shortcut.
 
